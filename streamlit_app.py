@@ -14,20 +14,25 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 .stApp { background: #f0f4ff; }
 [data-testid="stSidebar"] { background: #0b1120 !important; }
 [data-testid="stSidebar"] * { color: #e2e8f0 !important; }
+[data-testid="stSidebar"] .stRadio label { padding: 8px 12px; border-radius: 8px; cursor: pointer; }
 #MainMenu { visibility: hidden; } footer { visibility: hidden; } header { visibility: hidden; }
 .card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; border: 1px solid #e8f0fe; }
 .card-dark { background: #0d1628; border-radius: 16px; padding: 24px; margin-bottom: 16px; border: 1px solid #1e2d45; }
 .hero { background: linear-gradient(135deg, #0b1120 0%, #0f2257 50%, #0891b2 100%); border-radius: 20px; padding: 48px 40px; color: white; margin-bottom: 24px; }
 .hero h1 { font-size: 2.4rem; font-weight: 900; margin: 12px 0; line-height: 1.2; }
-.trust-score { background: linear-gradient(135deg, #1d6fe8, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 3rem; font-weight: 900; }
+.hero p { color: #94a3b8; font-size: 1rem; margin: 0; }
+.trust-score { background: linear-gradient(135deg, #1d6fe8, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 3rem; font-weight: 900; line-height: 1; }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-.badge-blue { background:#eff6ff; color:#1d6fe8; border:1px solid #bfdbfe; }
-.badge-cyan { background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc; }
-.badge-amber { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
+.badge-blue   { background:#eff6ff; color:#1d6fe8; border:1px solid #bfdbfe; }
+.badge-cyan   { background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc; }
+.badge-amber  { background:#fffbeb; color:#d97706; border:1px solid #fde68a; }
 .badge-indigo { background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe; }
-.badge-green { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+.badge-green  { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
 .progress-wrap { background:#e2e8f0; border-radius:999px; height:8px; overflow:hidden; margin-top:4px; }
 .progress-fill { height:100%; border-radius:999px; }
+.step-bar { display:flex; align-items:center; gap:8px; margin-bottom:24px; }
+.step-dot { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700; flex-shrink:0; }
+.step-line { flex:1; height:2px; border-radius:2px; }
 .section-title { font-size:1.3rem; font-weight:800; color:#1e293b; margin:0 0 16px 0; }
 .logo-row { display:flex; align-items:center; gap:12px; margin-bottom:32px; }
 .logo-text { font-size:1.4rem; font-weight:900; letter-spacing:0.08em; background:linear-gradient(90deg,#60a5fa,#06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
@@ -41,6 +46,12 @@ if "page" not in st.session_state:
     st.session_state.page = "Home"
 if "payment_method" not in st.session_state:
     st.session_state.payment_method = "EasyPaisa"
+if "search_query" not in st.session_state:
+    st.session_state.search_query = ""
+if "search_location" not in st.session_state:
+    st.session_state.search_location = ""
+if "search_active" not in st.session_state:
+    st.session_state.search_active = False
 
 # ── Sidebar
 with st.sidebar:
@@ -71,7 +82,7 @@ if st.session_state.page == "Home":
     <div class="hero">
         <div class="badge badge-cyan" style="margin-bottom:12px;">🛡️ Pakistan's Most Trusted Home Services</div>
         <h1>Find Verified Home Services</h1>
-        <p style="color:#94a3b8;">Every provider CNIC-verified with a dynamic trust score. Your safety, guaranteed.</p>
+        <p>Every provider CNIC-verified with a dynamic trust score. Your safety, guaranteed.</p>
         <div style="display:flex;gap:32px;margin-top:20px;">
             <span style="color:#06b6d4;font-weight:700;">1,273 <span style="color:#94a3b8;font-weight:400;font-size:0.85rem;">Verified Providers</span></span>
             <span style="color:#06b6d4;font-weight:700;">98% <span style="color:#94a3b8;font-weight:400;font-size:0.85rem;">Trust Rate</span></span>
@@ -82,11 +93,19 @@ if st.session_state.page == "Home":
 
     col_s1, col_s2, col_s3 = st.columns([3, 2, 1])
     with col_s1:
-        st.text_input("", placeholder="🔍  Search services (housekeeping, electrician…)", label_visibility="collapsed")
+        query = st.text_input("", placeholder="🔍  Search services (housekeeping, electrician…)",
+                              label_visibility="collapsed", key="search_query_input",
+                              value=st.session_state.search_query)
     with col_s2:
-        st.text_input("", placeholder="📍  G-11, Islamabad", label_visibility="collapsed")
+        location = st.text_input("", placeholder="📍  G-11, Islamabad",
+                                 label_visibility="collapsed", key="search_location_input",
+                                 value=st.session_state.search_location)
     with col_s3:
-        st.button("Search", use_container_width=True, type="primary")
+        if st.button("Search", use_container_width=True, type="primary"):
+            st.session_state.search_query = query
+            st.session_state.search_location = location
+            st.session_state.search_active = True
+            st.rerun()
 
     st.markdown("""
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 28px 0;">
@@ -117,15 +136,37 @@ if st.session_state.page == "Home":
                 {trust_tag}
             </div>""", unsafe_allow_html=True)
 
-    st.markdown('<p class="section-title" style="margin-top:8px;">Top Rated Near You</p>', unsafe_allow_html=True)
-    providers = [
+    all_providers = [
         ("⚡","Zafar Ahmed","Electrical & Plumbing",94,4.9,312,"Top Rated"),
         ("🧹","Sana Malik","Housekeeping",88,4.8,207,"CNIC Verified"),
         ("📚","Ali Raza","Home Tutoring",91,4.9,145,"Certified"),
+        ("👶","Nadia Bibi","Babysitting",90,4.9,98,"High Trust"),
+        ("🍳","Rashida Khan","Food Prep",85,4.7,176,"CNIC Verified"),
+        ("🔧","Imran Shah","Appliance Repair",87,4.8,203,"Top Rated"),
+        ("💆","Ayesha Tariq","Beauty & Wellness",92,4.9,134,"Certified"),
+        ("🚗","Sajid Mehmood","Driver-on-Demand",83,4.6,289,"CNIC Verified"),
+        ("👴","Rukhsana Bano","Elderly Care",93,5.0,61,"High Trust"),
+        ("🚙","Faisal Iqbal","Car Wash",79,4.5,312,"CNIC Verified"),
     ]
+
+    q = st.session_state.search_query.lower().strip()
+    if st.session_state.search_active and q:
+        providers = [p for p in all_providers if q in p[1].lower() or q in p[2].lower()]
+        loc = st.session_state.search_location or "your area"
+        if providers:
+            st.success(f"Found **{len(providers)} provider(s)** matching \"**{st.session_state.search_query}**\" in {loc}")
+        else:
+            st.warning(f"No providers found for \"**{st.session_state.search_query}**\". Showing all providers instead.")
+            providers = all_providers[:3]
+        section_title = "Search Results"
+    else:
+        providers = all_providers[:3]
+        section_title = "Top Rated Near You"
+
+    st.markdown(f'<p class="section-title" style="margin-top:8px;">{section_title}</p>', unsafe_allow_html=True)
     cols2 = st.columns(3)
     for i, (icon, name, svc, trust, rating, jobs, badge) in enumerate(providers):
-        with cols2[i]:
+        with cols2[i % 3]:
             st.markdown(f"""
             <div class="card">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
@@ -317,17 +358,17 @@ elif st.session_state.page == "Booking":
 
     st.markdown("<h2 style='color:#1e293b;font-weight:800;'>Complete Your Booking</h2>", unsafe_allow_html=True)
     st.markdown("""
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:28px;">
-        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#1d6fe8,#06b6d4);color:white;display:flex;align-items:center;justify-content:center;font-size:0.75rem;">✓</div>
+    <div class="step-bar" style="margin-bottom:28px;">
+        <div class="step-dot" style="background:linear-gradient(135deg,#1d6fe8,#06b6d4);color:white;">✓</div>
         <span style="font-size:0.82rem;font-weight:600;color:#1447c0;">Service Details</span>
-        <div style="flex:1;height:2px;background:#1d6fe8;border-radius:2px;"></div>
-        <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#1d6fe8,#06b6d4);color:white;display:flex;align-items:center;justify-content:center;font-size:0.75rem;">✓</div>
+        <div class="step-line" style="background:#1d6fe8;"></div>
+        <div class="step-dot" style="background:linear-gradient(135deg,#1d6fe8,#06b6d4);color:white;">✓</div>
         <span style="font-size:0.82rem;font-weight:600;color:#1447c0;">Schedule</span>
-        <div style="flex:1;height:2px;background:#e2e8f0;border-radius:2px;"></div>
-        <div style="width:26px;height:26px;border-radius:50%;border:2px solid #1d6fe8;color:#1d6fe8;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;">3</div>
+        <div class="step-line" style="background:#e2e8f0;"></div>
+        <div class="step-dot" style="border:2px solid #1d6fe8;color:#1d6fe8;background:#eff6ff;">3</div>
         <span style="font-size:0.82rem;font-weight:600;color:#1d6fe8;">Payment</span>
-        <div style="flex:1;height:2px;background:#e2e8f0;border-radius:2px;"></div>
-        <div style="width:26px;height:26px;border-radius:50%;background:#f1f5f9;color:#94a3b8;display:flex;align-items:center;justify-content:center;font-size:0.75rem;">4</div>
+        <div class="step-line" style="background:#e2e8f0;"></div>
+        <div class="step-dot" style="background:#f1f5f9;color:#94a3b8;">4</div>
         <span style="font-size:0.82rem;color:#94a3b8;">Confirmed</span>
     </div>
     """, unsafe_allow_html=True)
